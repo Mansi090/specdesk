@@ -17,6 +17,8 @@ examples, such as a yield stress of 370 MPa that reads as 310.
 - **Citations:** they come from the Claude API's citations feature, which points at the passage it
   quoted. The page number is looked up from that passage, so the model cannot invent one.
 - **Answers that need care are labelled:** not found, no citation, cut off, or declined.
+- **History and ratings:** each user can reopen past answers and mark them helpful or wrong. Answers
+  marked wrong are the best source of new test questions.
 - **Claude connector:** `src/specdesk/mcp_server.py` gives Claude the same search as tools.
 
 ## Results
@@ -71,7 +73,7 @@ Checks:
 - OCR runs only on pages without text, so wrong characters in an existing text layer stay wrong.
   This is why the page image is always shown next to the answer.
 - Every logged-in user sees every document.
-- Logins are not rate limited, and the daily answer limit is shared by all users.
+- The daily answer limit is shared by all users, and login attempts are limited by network address.
 
 The PDFs are downloaded by script and not included, because the standards are not ours to
 redistribute.

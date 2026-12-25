@@ -77,7 +77,5 @@ async def test_search(session: AsyncSession) -> None:
     paint = await session.scalar(select(Document.id).where(Document.code == "TEST 2"))
     modes: list[Mode] = ["keyword", "dense", "hybrid"]
     for mode in modes:
-        inside = await search(
-            session, "tensile strength surface", mode=mode, document_id=paint
-        )
+        inside = await search(session, "tensile strength surface", mode=mode, document_id=paint)
         assert {hit.code for hit in inside} == {"TEST 2"}

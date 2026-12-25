@@ -51,7 +51,7 @@ async def ask(
     if asked > settings.answers_per_day:
         raise HTTPException(429, "Today's limit for answers is used up. Search still works.")
 
-    # Reranking is slow but found the right page most often in evals/runs/d18e5d5.json.
+    # Reranking is slow but found the right page most often in evals/runs/f46eed9.json.
     hits = await search(
         session, body.question, k=PASSAGES, rerank=True, document_id=body.document_id
     )

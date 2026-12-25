@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check the questions</title>
+<link rel="icon" href="data:,">
+<style>
+:root { color-scheme: light dark; --ground: light-dark(#f3f5f4, #171b1a); --sheet: light-dark(#fff, #202625); --ink: light-dark(#1b2422, #e6ebe9); --muted: light-dark(#586562, #9aa8a4); --line: light-dark(#d3dad7, #36403d); --accent: light-dark(#0b6258, #6cc9ba); --on-accent: light-dark(#fff, #0d1f1c); }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 17px/1.5 system-ui, sans-serif; display: grid; grid-template-columns: minmax(320px, 2fr) 3fr; height: 100dvh; }
+main, aside { overflow-y: auto; padding: 24px; }
+main { display: grid; gap: 18px; align-content: start; }
+aside { border-left: 1px solid var(--line); }
+img { display: block; width: 100%; background: #fff; border: 1px solid var(--line); margin-bottom: 20px; }
+h1 { font-size: 1.3rem; line-height: 1.35; margin: 0; }
+p { margin: 0; }
+.muted { color: var(--muted); font-size: .9rem; }
+.answer { font-size: 1.15rem; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; }
+button, input { font: inherit; min-height: 42px; border-radius: 6px; border: 1px solid var(--line); color: var(--ink); background: var(--sheet); padding: 0 16px; }
+input { width: 100%; }
+button { cursor: pointer; font-weight: 600; }
+button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+progress { width: 100%; accent-color: var(--accent); }
+@media (max-width: 800px) { body { display: block; height: auto; } main, aside { overflow: visible; padding: 16px; } aside { border: 0; } }
+</style>
+</head>
+<body>
+<main>
+  <div><progress id="bar" value="0"></progress><p class="muted" id="count"></p></div>
+  <h1 id="question"></h1>
+  <div><p class="muted">Expected answer</p><p class="answer" id="expected"></p></div>
+  <p class="muted" id="task"></p>
+  <label>Note, if something is wrong <input id="note" maxlength="1000"></label>
+  <div class="row" id="verdicts">
+    <button type="button" value="correct">Correct (1)</button>
+    <button type="button" value="wrong">Wrong (2)</button>
+    <button type="button" value="unsure">Not sure (3)</button>
+  </div>
+  <div class="row"><button type="button" id="back">Back</button><button type="button" id="skip">Skip</button></div>
+  <p id="error" role="alert"></p>
+</main>
+<aside id="pages" aria-label="Scanned pages"></aside>
+<script type="module">
+const $ = (id) => document.getElementById(id);
+let questions = [];
+let at = 0;
+
+const TASKS = {
+  multi: "Every page on the right is needed for this answer. Do they support it together?",
+  unanswerable: "The library should have no answer to this. Mark it wrong if you know one of the standards does answer it.",
+};
+
+function show() {
+  const q = questions[at];
+  const done = questions.filter((x) => x.review).length;
+  $("bar").max = questions.length;
+  $("bar").value = done;
+  $("count").textContent = `Question ${at + 1} of ${questions.length}, ${done} checked`;
+  $("question").textContent = q.question;
+  $("expected").textContent = q.expected_answer;
+  $("task").textContent = TASKS[q.kind] ?? "Find this answer on the page. If there are several pages, each one should show it.";
+  $("note").value = q.review?.note ?? "";
+  $("error").textContent = "";
+  for (const b of $("verdicts").children) b.setAttribute("aria-pressed", String(b.value === q.review?.verdict));
+  $("pages").replaceChildren(...q.sources.flatMap(({ code, page }) => {
+    const title = document.createElement("p");
+    title.textContent = `${code}, page ${page}`;
+    const image = document.createElement("img");
+    image.alt = `Scan of ${code}, page ${page}`;
+    image.src = `/page?${new URLSearchParams({ code, page })}`;
+    return [title, image];
+  }));
+  if (!q.sources.length) $("pages").textContent = "No page: this question should have no answer.";
+  $("pages").scrollTop = 0;
+}
+
+function move(step) {
+  at = Math.min(Math.max(at + step, 0), questions.length - 1);
+  show();
+}
+
+async function save(verdict) {
+  const q = questions[at];
+  const note = $("note").value;
+  try {
+    const response = await fetch("/review", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: q.id, verdict, note }) });
+    if (!response.ok) throw new Error(await response.text());
+    q.review = { verdict, note };
+    move(1);
+  } catch (error) {
+    $("error").textContent = `Not saved: ${error.message}`;
+  }
+}
+
+$("verdicts").addEventListener("click", (event) => event.target.value && save(event.target.value));
+$("back").addEventListener("click", () => move(-1));
+$("skip").addEventListener("click", () => move(1));
+document.addEventListener("keydown", (event) => {
+  if (event.target === $("note") || event.metaKey || event.ctrlKey || event.repeat) return;
+  const verdict = { 1: "correct", 2: "wrong", 3: "unsure" }[event.key];
+  if (verdict) save(verdict);
+  if (event.key === "ArrowLeft") move(-1);
+  if (event.key === "ArrowRight") move(1);
+});
+
+questions = await (await fetch("/questions")).json();
+at = Math.max(questions.findIndex((q) => !q.review), 0); // continue where you stopped
+show();
+</script>
+</body>
+</html>

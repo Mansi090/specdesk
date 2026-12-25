@@ -23,16 +23,18 @@ examples, such as a yield stress of 370 MPa that reads as 310.
 
 ## Results
 
-Retrieval on 43 questions that have an answer in the library ([raw run](evals/runs/d18e5d5.json)):
+Retrieval on 43 questions that have an answer in the library ([raw run](evals/runs/f46eed9.json)):
 
 | Search / chunking | Recall@10 | Hit@5 | MRR |
 |---|---|---|---|
 | keyword / fixed | 0.47 | 0.28 | 0.18 |
 | dense / fixed | 0.83 | 0.74 | 0.55 |
+| dense + rerank / fixed | 0.91 | 0.91 | 0.73 |
 | hybrid / fixed | 0.78 | 0.63 | 0.43 |
 | hybrid + rerank / fixed | 0.91 | 0.91 | 0.72 |
 | keyword / clause | 0.49 | 0.30 | 0.19 |
 | dense / clause | 0.79 | 0.77 | 0.52 |
+| dense + rerank / clause | 0.93 | 0.91 | 0.71 |
 | hybrid / clause | 0.81 | 0.72 | 0.38 |
 | **hybrid + rerank / clause** | **0.94** | **0.93** | **0.75** |
 
@@ -40,10 +42,12 @@ What these numbers do and do not show:
 
 - Reranking is the clear gain. It adds about 2 seconds on an 8 GB laptop, so answers use it and
   plain search does not.
-- Hybrid search without reranking is not better than dense search alone. Keyword search is weak
-  here because the scanned text is damaged and the questions are full sentences.
-- One question is worth 0.02, so 0.94 against 0.91 does not prove that clause chunking is better.
-- The questions and expected answers were drafted by an AI and still need a review by a person.
+- Keyword search adds almost nothing: 0.94 with it and 0.93 without, once results are reranked. It
+  is weak here because the scanned text is damaged and the questions are full sentences.
+- One question is worth 0.02, so 0.94 against 0.93 or 0.91 proves nothing. Hybrid with clause chunks
+  is the default, but dense search with fixed chunks would be a fair simplification.
+- The questions and expected answers were drafted by an AI and still need a review by a person:
+  `uv run python scripts/review_questions.py` shows each one next to its page.
 - The setup was chosen on the same questions it is scored on, so expect new questions to do worse.
 - Written answers have not been scored yet. `specdesk.evals.answers` does it and needs an API key.
 

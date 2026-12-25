@@ -96,7 +96,7 @@ async def _dense(session: AsyncSession, query: str, strategy: Strategy, n: int) 
     return await _hits(session, statement)
 
 
-def _base(score: ColumnElement[float], strategy: Strategy) -> Select[Row]:
+def _base(score: ColumnElement[float], strategy: Strategy) -> Select[*Row]:
     return (
         select(
             Chunk.id,
@@ -113,5 +113,5 @@ def _base(score: ColumnElement[float], strategy: Strategy) -> Select[Row]:
     )
 
 
-async def _hits(session: AsyncSession, statement: Select[Row]) -> list[Hit]:
-    return [Hit(*row) for row in (await session.execute(statement)).all()]
+async def _hits(session: AsyncSession, statement: Select[*Row]) -> list[Hit]:
+    return [Hit(*row._tuple()) for row in (await session.execute(statement)).all()]

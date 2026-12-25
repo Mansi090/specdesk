@@ -1,0 +1,8 @@
+# Allow-list: a new secret or PDF folder can never slip into the image by accident.
+*
+!pyproject.toml
+!uv.lock
+!src
+!alembic
+!alembic.ini
+**/__pycache__

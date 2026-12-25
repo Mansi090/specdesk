@@ -20,7 +20,8 @@ citations, or an honest "not in these documents".
 - `evals/golden.jsonl`: `{"id","question","expected_answer","sources":[{"code","page"}],"kind"}`
   with kind in `fact|table|multi|typo|unanswerable`; unanswerable rows have `sources: []`.
 - `specdesk.services.ingest.ingest_pdf(session, data: bytes, code, title, on_page=None) -> Document`
-  extracts pages (OCR fallback), is idempotent on sha256, and does not commit.
+  extracts pages (OCR fallback), is idempotent on sha256, and does not commit. `on_page` is an
+  async function that receives the 1-based page number.
 - `specdesk.retrieval.index.index_document(session, document_id) -> int` builds both chunk sets
   with embeddings, replacing old ones, and does not commit.
 - `specdesk.retrieval.search.search(session, query, *, mode="hybrid", strategy="clause", k=10,

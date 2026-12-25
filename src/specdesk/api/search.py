@@ -1,10 +1,9 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Query
 from pydantic import BaseModel, ConfigDict
-from sqlalchemy.ext.asyncio import AsyncSession
 
-from specdesk.db import get_session
+from specdesk.api.deps import CurrentUser, SessionDep
 from specdesk.retrieval.chunking import Strategy
 from specdesk.retrieval.search import Hit, Mode, search
 
@@ -26,7 +25,8 @@ class HitOut(BaseModel):
 @router.get("/search", response_model=list[HitOut])
 async def search_documents(
     q: Annotated[str, Query(min_length=2, max_length=500)],
-    session: Annotated[AsyncSession, Depends(get_session)],
+    user: CurrentUser,  # results contain the standards' text, so same rule as /documents
+    session: SessionDep,
     mode: Mode = "hybrid",
     strategy: Strategy = "clause",
     k: Annotated[int, Query(ge=1, le=50)] = 10,

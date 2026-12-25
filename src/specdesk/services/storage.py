@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import BinaryIO
 
 UPLOAD_DIR = Path("data/uploads")
+LIBRARY_DIR = Path("data/library")  # PDFs of finished documents, to show pages as images
 
 
 def upload_path(job_id: str) -> Path:
@@ -30,6 +31,15 @@ def save_upload(job_id: str, source: BinaryIO) -> None:
     source.seek(0)
     with upload_path(job_id).open("wb") as target:
         shutil.copyfileobj(source, target)  # copies in pieces, never the whole file in memory
+
+
+def library_path(sha256: str) -> Path:
+    return LIBRARY_DIR / f"{sha256}.pdf"
+
+
+def keep_pdf(sha256: str, data: bytes) -> None:
+    LIBRARY_DIR.mkdir(parents=True, exist_ok=True)
+    library_path(sha256).write_bytes(data)
 
 
 def delete_upload(job_id: str) -> None:

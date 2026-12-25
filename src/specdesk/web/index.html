@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpecDesk</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header class="bar">
+  <h1>SpecDesk</h1>
+  <nav id="account" hidden>
+    <button id="library-button" type="button" class="quiet">Library</button>
+    <button id="logout" type="button" class="quiet">Log out</button>
+  </nav>
+</header>
+
+<main id="login-view" class="login" hidden>
+  <h2>Ask a materials standard, see the page it came from</h2>
+  <form id="login-form">
+    <label>Email <input name="email" type="email" autocomplete="username" required></label>
+    <label>Password <input name="password" type="password" autocomplete="current-password" minlength="8" required></label>
+    <p class="error" id="login-error" role="alert"></p>
+    <div class="row">
+      <button type="submit" value="login">Log in</button>
+      <button type="submit" value="register" class="quiet">Create account</button>
+    </div>
+  </form>
+</main>
+
+<main id="desk" class="desk" hidden>
+  <section class="left">
+    <form id="ask-form" class="ask">
+      <label for="question">Question</label>
+      <textarea id="question" rows="2" maxlength="500" required placeholder="What Brinell range should FG 350 grey iron castings fall in?"></textarea>
+      <div class="row">
+        <button id="ask" type="submit" value="ask">Ask</button>
+        <button id="search" type="submit" value="search" class="quiet">Search pages only</button>
+      </div>
+      <p id="notice" class="muted" hidden>Written answers need an API key. Until one is added, you get the best matching pages.</p>
+    </form>
+    <p class="error" id="error" role="alert"></p>
+    <article id="answer" class="answer" aria-live="polite" hidden></article>
+    <p id="meta" class="muted"></p>
+    <h2 id="results-title" hidden></h2>
+    <ol id="results" class="results"></ol>
+  </section>
+  <aside class="page" aria-label="Page from the standard">
+    <p id="page-title" class="page-title">The original page appears here, so you can check the answer against it.</p>
+    <img id="page-image" alt="" hidden>
+  </aside>
+</main>
+
+<dialog id="library">
+  <div class="row spread"><h2>Library</h2><button type="button" class="quiet" id="library-close">Close</button></div>
+  <ul id="documents"></ul>
+  <form id="upload-form">
+    <h3>Add a PDF</h3>
+    <label>File <input name="file" type="file" accept="application/pdf" required></label>
+    <label>Code <input name="code" maxlength="64" placeholder="IS 210:2009" required></label>
+    <label>Title <input name="title" maxlength="500" required></label>
+    <button type="submit">Upload</button>
+    <p id="upload-status" role="status"></p>
+  </form>
+</dialog>
+<script src="/static/app.js" type="module"></script>
+</body>
+</html>

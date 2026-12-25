@@ -4,7 +4,7 @@ from typing import Annotated
 from uuid import uuid4
 
 import structlog
-from fastapi import APIRouter, Form, HTTPException, Query, UploadFile
+from fastapi import APIRouter, Form, HTTPException, Query, Response, UploadFile
 from pydantic import BaseModel, ConfigDict
 from redis.exceptions import RedisError
 from sqlalchemy import select
@@ -14,7 +14,8 @@ from specdesk.api.deps import CurrentUser, QueueDep, SessionDep
 from specdesk.api.jobs import JobOut
 from specdesk.config import get_settings
 from specdesk.models import Document, Job, Page
-from specdesk.services.storage import delete_upload, save_upload, sha256_of
+from specdesk.services.ingest import page_image
+from specdesk.services.storage import delete_upload, library_path, save_upload, sha256_of
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 log = structlog.get_logger()
@@ -108,3 +109,20 @@ async def get_document(document_id: int, user: CurrentUser, session: SessionDep)
     if document is None:
         raise HTTPException(404, "Document not found.")
     return DocumentDetail.model_validate(document)
+
+
+@router.get("/{document_id}/pages/{number}/image", response_class=Response)
+async def get_page_image(
+    document_id: int, number: int, user: CurrentUser, session: SessionDep
+) -> Response:
+    document = await session.get(Document, document_id)
+    if document is None or not 1 <= number <= document.page_count:
+        raise HTTPException(404, "Page not found.")
+    try:
+        data = await asyncio.to_thread(library_path(document.sha256).read_bytes)
+    except FileNotFoundError as error:
+        raise HTTPException(404, "The PDF of this document is not stored.") from error
+    image = await page_image(data, number)
+    # A document never changes: its id belongs to one exact file.
+    headers = {"Cache-Control": "private, max-age=86400"}
+    return Response(image, media_type="image/png", headers=headers)

@@ -1,0 +1,77 @@
+# SpecDesk
+
+Ask a question about a materials standard and get the value, a citation, and the scanned page it
+came from next to it. If the documents do not contain the answer, it says so.
+
+The library is 15 Indian Standards for iron and steel castings and their tests: 260 scanned pages
+whose existing text layer is often wrong. [docs/data-mess.md](docs/data-mess.md) lists real
+examples, such as a yield stress of 370 MPa that reads as 310.
+
+## How it works
+
+    PDF -> upload API -> background job -> pages (OCR if empty) -> chunks -> embeddings -> Postgres
+    question -> keyword + meaning search -> merge -> rerank -> Claude -> answer with citations
+
+- **Search:** Postgres full-text search and pgvector, merged by rank, then a small reranker model
+  that reads the question and each passage together. All of it runs locally and costs nothing.
+- **Citations:** they come from the Claude API's citations feature, which points at the passage it
+  quoted. The page number is looked up from that passage, so the model cannot invent one.
+- **Answers that need care are labelled:** not found, no citation, cut off, or declined.
+- **Claude connector:** `src/specdesk/mcp_server.py` gives Claude the same search as tools.
+
+## Results
+
+Retrieval on 43 questions that have an answer in the library ([raw run](evals/runs/d18e5d5.json)):
+
+| Search / chunking | Recall@10 | Hit@5 | MRR |
+|---|---|---|---|
+| keyword / fixed | 0.47 | 0.28 | 0.18 |
+| dense / fixed | 0.83 | 0.74 | 0.55 |
+| hybrid / fixed | 0.78 | 0.63 | 0.43 |
+| hybrid + rerank / fixed | 0.91 | 0.91 | 0.72 |
+| keyword / clause | 0.49 | 0.30 | 0.19 |
+| dense / clause | 0.79 | 0.77 | 0.52 |
+| hybrid / clause | 0.81 | 0.72 | 0.38 |
+| **hybrid + rerank / clause** | **0.94** | **0.93** | **0.75** |
+
+What these numbers do and do not show:
+
+- Reranking is the clear gain. It adds about 2 seconds on an 8 GB laptop, so answers use it and
+  plain search does not.
+- Hybrid search without reranking is not better than dense search alone. Keyword search is weak
+  here because the scanned text is damaged and the questions are full sentences.
+- One question is worth 0.02, so 0.94 against 0.91 does not prove that clause chunking is better.
+- The questions and expected answers were drafted by an AI and still need a review by a person.
+- The setup was chosen on the same questions it is scored on, so expect new questions to do worse.
+- Written answers have not been scored yet. `specdesk.evals.answers` does it and needs an API key.
+
+## Run it
+
+Needs [uv](https://docs.astral.sh/uv/), Docker and `tesseract`.
+
+    uv run python scripts/fetch_corpus.py                 # once: downloads the PDFs
+    scripts/start.sh                               # http://localhost:8000
+    uv run python -m specdesk.evals.load           # once, in a second terminal, a few minutes
+
+Search works without an API key. For written answers, put `SPECDESK_ANTHROPIC_API_KEY=...` in
+`.env` and restart. The default model is Claude Opus 5.6; `SPECDESK_ANSWER_MODEL` changes it and
+`SPECDESK_ANSWERS_PER_DAY` (100) limits the spending.
+
+Use it from Claude Code, with no API key:
+
+    claude mcp add specdesk -- uv run --directory "$PWD" python -m specdesk.mcp_server
+
+Checks:
+
+    uv run ruff check && uv run mypy && uv run pytest
+    uv run python -m specdesk.evals.run --min-recall 0.9
+
+## Known limits
+
+- OCR runs only on pages without text, so wrong characters in an existing text layer stay wrong.
+  This is why the page image is always shown next to the answer.
+- Every logged-in user sees every document.
+- Logins are not rate limited, and the daily answer limit is shared by all users.
+
+The PDFs are downloaded by script and not included, because the standards are not ours to
+redistribute.

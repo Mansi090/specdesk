@@ -18,6 +18,8 @@ OCR_DPI = 200
 OCR_MAX_PIXELS = 7000  # longest side; a PDF can declare a page big enough to exhaust memory
 OCR_TIMEOUT_S = 60
 
+_render_lock = asyncio.Lock()  # pymupdf must not run in two threads at once
+
 
 class InvalidPdfError(Exception):
     """The file itself is the problem, so retrying cannot help. The message is shown to users."""
@@ -108,3 +110,13 @@ async def _ocr(image: bytes) -> str:
     if process.returncode != 0:
         raise RuntimeError(f"tesseract failed: {stderr.decode(errors='replace')[:200]}")
     return stdout.decode(errors="replace").replace("\x00", "").strip()
+
+
+async def page_image(data: bytes, number: int) -> bytes:
+    """One page as a PNG, so a reader can check an answer against the original."""
+    async with _render_lock:
+        pdf = await asyncio.to_thread(_open, data)
+        try:
+            return await asyncio.to_thread(_page_image, pdf, number)
+        finally:
+            pdf.close()

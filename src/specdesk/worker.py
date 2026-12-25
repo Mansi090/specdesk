@@ -13,7 +13,7 @@ from specdesk.db import SessionLocal
 from specdesk.models import Job
 from specdesk.services.ingest import InvalidPdfError, ingest_pdf
 from specdesk.services.logs import configure_logging
-from specdesk.services.storage import delete_upload, upload_path
+from specdesk.services.storage import delete_upload, keep_pdf, upload_path
 
 MAX_RETRIES = 3
 RETRY_DELAY_S = 5
@@ -67,6 +67,8 @@ async def _ingest_and_index(job_id: str, code: str, title: str) -> None:
     async with SessionLocal() as session:
         document = await ingest_pdf(session, data, code, title, on_page=save_progress)
         await index_document(session, document.id)
+        # Before the commit: a visible document must always have its PDF.
+        await asyncio.to_thread(keep_pdf, document.sha256, data)
         await session.execute(
             update(Job)
             .where(Job.id == job_id)

@@ -17,6 +17,7 @@ os.environ["SPECDESK_DATABASE_URL"] = f"{ASYNC_SERVER}/postgres"
 os.environ["SPECDESK_REDIS_URL"] = "redis://localhost:6380/15"  # the app uses number 0
 os.environ["SPECDESK_JWT_SECRET"] = "test-secret-that-is-long-enough-for-hs256"
 os.environ["SPECDESK_MAX_UPLOAD_MB"] = "1"
+os.environ["SPECDESK_ANTHROPIC_API_KEY"] = ""  # tests must never call the paid API
 
 import asyncpg
 import pymupdf
@@ -79,6 +80,7 @@ async def app(
     session: AsyncSession, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> AsyncIterator[FastAPI]:
     monkeypatch.setattr(storage, "UPLOAD_DIR", tmp_path)
+    monkeypatch.setattr(storage, "LIBRARY_DIR", tmp_path / "library")
     app = create_app()
     await app.state.queue.flushdb()
     yield app

@@ -17,8 +17,8 @@ MANIFEST = Path("corpus/manifest.json")
 PDFS = Path("data/pdfs")
 
 
-async def load() -> None:
-    for entry in json.loads(MANIFEST.read_text()):
+async def load(entries: list[dict[str, str]]) -> None:
+    for entry in entries:
         started = time.perf_counter()
         data = (PDFS / entry["filename"]).read_bytes()
         async with SessionLocal() as session:
@@ -31,4 +31,4 @@ async def load() -> None:
 
 
 if __name__ == "__main__":
-    asyncio.run(load())
+    asyncio.run(load(json.loads(MANIFEST.read_text())))

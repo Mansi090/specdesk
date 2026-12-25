@@ -70,7 +70,10 @@ async def score(questions: list[Question], mode: Mode, strategy: Strategy, reran
             )
             times.append((time.perf_counter() - started) * 1000)
             pages = [(h.code, h.page) for h in found]
-            recalls[q.id] = recall_at_k(pages, q.sources, K)
+            # A "multi" question needs all its pages. For the others each listed page is a
+            # complete answer, so finding any one of them is full marks.
+            measure = recall_at_k if q.kind == "multi" else hit_at_k
+            recalls[q.id] = measure(pages, q.sources, K)
             hits.append(hit_at_k(pages, q.sources, 5))
             ranks.append(reciprocal_rank(pages, q.sources))
     kinds = sorted({q.kind for q in questions})

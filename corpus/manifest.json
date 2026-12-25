@@ -1,0 +1,137 @@
+[
+  {
+    "code": "IS 210:2009",
+    "title": "Grey iron castings - Specification",
+    "filename": "is.210.2009.pdf",
+    "url": "https://archive.org/download/gov.in.is.210.2009/is.210.2009.pdf",
+    "sha256": "624a552975d68537791fe74021190b15a9e453c471200e773ba5693d6a1608ae",
+    "pages": 16,
+    "needs_ocr": false
+  },
+  {
+    "code": "IS 1865:1991",
+    "title": "Iron castings with spheroidal or nodular graphite - Specification",
+    "filename": "is.1865.1991.pdf",
+    "url": "https://archive.org/download/gov.in.is.1865.1991/is.1865.1991.pdf",
+    "sha256": "080e5b3f0ee3acf8037ddfe1e2a155e4164bbe80fbf808d9d5d07eda83b24fad",
+    "pages": 16,
+    "needs_ocr": false
+  },
+  {
+    "code": "IS 14329:1995",
+    "title": "Malleable iron castings - Specification",
+    "filename": "is.14329.1995.pdf",
+    "url": "https://archive.org/download/gov.in.is.14329.1995/is.14329.1995.pdf",
+    "sha256": "07a33255368e32d2913844482041554ea37e936f3ac1d2750965f26c04752c7b",
+    "pages": 13,
+    "needs_ocr": false
+  },
+  {
+    "code": "IS 1030:1998",
+    "title": "Carbon steel castings for general engineering purposes - Specification",
+    "filename": "is.1030.1998.pdf",
+    "url": "https://archive.org/download/gov.in.is.1030.1998/is.1030.1998.pdf",
+    "sha256": "21c4fe0adfc2ded2bcf1196a57af645fd99130c33f2a930286f406cd07ce7f32",
+    "pages": 11,
+    "needs_ocr": false
+  },
+  {
+    "code": "IS 2644:1994",
+    "title": "High strength steel castings for general engineering and structural purposes - Specification",
+    "filename": "is.2644.1994.pdf",
+    "url": "https://archive.org/download/gov.in.is.2644.1994/is.2644.1994.pdf",
+    "sha256": "2d82c8bd2dd1246575493cebf82ea64821da9b297c9ca3618271dbc04e05ac7c",
+    "pages": 11,
+    "needs_ocr": false
+  },
+  {
+    "code": "IS 276:2000",
+    "title": "Austenitic-manganese steel castings - Specification",
+    "filename": "is.276.2000.pdf",
+    "url": "https://archive.org/download/gov.in.is.276.2000/is.276.2000.pdf",
+    "sha256": "54e6210f8f12e848ba70b1331290094615957fccbcbaf49ea47a43ca1bdcabe8",
+    "pages": 12,
+    "needs_ocr": false
+  },
+  {
+    "code": "IS 2708:1993",
+    "title": "1.5 percent manganese steel castings for general engineering purposes - Specification",
+    "filename": "is.2708.1993.pdf",
+    "url": "https://archive.org/download/gov.in.is.2708.1993/is.2708.1993.pdf",
+    "sha256": "fc9f2420aea2471ba46b9ca6d8b0bfb98ca734a2d160b217728ee1528582b61a",
+    "pages": 10,
+    "needs_ocr": false
+  },
+  {
+    "code": "IS 4896:1992",
+    "title": "One-percent chromium steel castings for resistance to abrasion - Specification",
+    "filename": "is.4896.1992.pdf",
+    "url": "https://archive.org/download/gov.in.is.4896.1992/is.4896.1992.pdf",
+    "sha256": "1efa5037e42e3b712076dfef2502db809fd7f45b1f5ca3a873724fcadeda102b",
+    "pages": 10,
+    "needs_ocr": false
+  },
+  {
+    "code": "IS 8800:1997",
+    "title": "Technical delivery conditions for steel castings (excluding investment castings)",
+    "filename": "is.8800.1997.pdf",
+    "url": "https://archive.org/download/gov.in.is.8800.1997/is.8800.1997.pdf",
+    "sha256": "99b2edf34d19cd29fe45cda62171ccabf488cae0dd7e7df6b02fc1336afaac81",
+    "pages": 17,
+    "needs_ocr": false
+  },
+  {
+    "code": "IS 5519:1979",
+    "title": "Deviations for untoleranced dimensions and mass of grey iron castings",
+    "filename": "is.5519.1979.pdf",
+    "url": "https://archive.org/download/gov.in.is.5519.1979/is.5519.1979.pdf",
+    "sha256": "7c1fa50df10cea48231f2c33acde9b12a4361194a45019230d39038dbc249eab",
+    "pages": 15,
+    "needs_ocr": false
+  },
+  {
+    "code": "IS 9630:1980",
+    "title": "Recommended practices for production of spheroidal graphite iron",
+    "filename": "is.9630.1980.pdf",
+    "url": "https://archive.org/download/gov.in.is.9630.1980/is.9630.1980.pdf",
+    "sha256": "383d21e72ee4baff93e8d0698c132493bbb71994af10d9cc27e34d130b7821f9",
+    "pages": 35,
+    "needs_ocr": true
+  },
+  {
+    "code": "IS 7754:1975",
+    "title": "Method for designation of the microstructure of graphite in cast iron",
+    "filename": "is.7754.1975.pdf",
+    "url": "https://archive.org/download/gov.in.is.7754.1975/is.7754.1975.pdf",
+    "sha256": "b1a4e3f28bf7ac36e4ee1a810b690c4d79d363a653e3556b0685c03d6194efe5",
+    "pages": 14,
+    "needs_ocr": true
+  },
+  {
+    "code": "IS 1500:2005",
+    "title": "Method for Brinell hardness test for metallic materials",
+    "filename": "is.1500.2005.pdf",
+    "url": "https://archive.org/download/gov.in.is.1500.2005/is.1500.2005.pdf",
+    "sha256": "0404426539309a61c3b035e9c338e0d7bf033ae8528355c5a1c45fd56e82f58c",
+    "pages": 22,
+    "needs_ocr": false
+  },
+  {
+    "code": "IS 1608:2005",
+    "title": "Metallic materials - Tensile testing at ambient temperature",
+    "filename": "is.1608.2005.pdf",
+    "url": "https://archive.org/download/gov.in.is.1608.2005/is.1608.2005.pdf",
+    "sha256": "f4a62513a0c857f9502c1016af1e962c8d3740da9ecf575fec7ba0473bab11c1",
+    "pages": 51,
+    "needs_ocr": false
+  },
+  {
+    "code": "IS 1757:1988",
+    "title": "Method for Charpy impact test (V-notch) on metallic material",
+    "filename": "is.1757.1988.pdf",
+    "url": "https://archive.org/download/gov.in.is.1757.1988/is.1757.1988.pdf",
+    "sha256": "b97955ce447a97f068bde3b822ea89711f87341ec1b986c0745623fc071852a4",
+    "pages": 7,
+    "needs_ocr": false
+  }
+]

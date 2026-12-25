@@ -98,3 +98,12 @@ class Answer(Base):
     seconds: Mapped[float]
     helpful: Mapped[bool | None]  # None until the user says
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class Counter(Base):
+    """How often something happened in a time window. Used for limits."""
+
+    __tablename__ = "counters"
+    key: Mapped[str] = mapped_column(String(200), primary_key=True)
+    count: Mapped[int]
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

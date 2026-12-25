@@ -15,7 +15,7 @@ from specdesk.api.jobs import JobOut
 from specdesk.config import get_settings
 from specdesk.models import Document, Job, Page
 from specdesk.services.ingest import page_image
-from specdesk.services.storage import delete_upload, library_path, save_upload, sha256_of
+from specdesk.services.storage import delete_upload, read_pdf, save_upload, sha256_of
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 log = structlog.get_logger()
@@ -51,6 +51,8 @@ async def upload_document(
     session: SessionDep,
     queue: QueueDep,
 ) -> JobOut:
+    if not get_settings().uploads_enabled:
+        raise HTTPException(403, "Uploads are turned off here.")
     max_mb = get_settings().max_upload_mb
     # BodyLimitMiddleware already stopped huge bodies; this is the exact limit for the file.
     if (file.size or 0) > max_mb * 1024 * 1024:
@@ -119,9 +121,12 @@ async def get_page_image(
     if document is None or not 1 <= number <= document.page_count:
         raise HTTPException(404, "Page not found.")
     try:
-        data = await asyncio.to_thread(library_path(document.sha256).read_bytes)
+        data = await asyncio.to_thread(read_pdf, document.sha256)
     except FileNotFoundError as error:
         raise HTTPException(404, "The PDF of this document is not stored.") from error
+    except OSError as error:
+        log.exception("pdf_source_failed", document_id=document_id)
+        raise HTTPException(502, "The page could not be loaded. Please try again.") from error
     image = await page_image(data, number)
     # A document never changes: its id belongs to one exact file.
     headers = {"Cache-Control": "private, max-age=86400"}

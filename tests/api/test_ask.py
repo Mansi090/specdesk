@@ -62,7 +62,7 @@ async def test_the_daily_limit_stops_paid_calls(client, login, claude, monkeypat
 
 
 async def test_without_a_key_only_search_is_offered(client, login) -> None:
-    assert (await client.get("/ask/status")).json() == {"enabled": False}
+    assert (await client.get("/features")).json()["answers"] is False
     response = await client.post("/ask", json={"question": "Tensile?"}, headers=await login())
     assert response.status_code == 503
 

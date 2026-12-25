@@ -1,11 +1,14 @@
 """Saved answers and the login limit."""
 
+from datetime import timedelta
+
 import pytest
 from fake_claude import CITATION, events, reply, text
 from httpx import AsyncClient
-from redis.exceptions import ConnectionError as RedisDown
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from specdesk.api import ask, deps
+from specdesk.services.limits import count_up
 
 
 async def test_an_answer_can_be_reopened_and_rated(client, login, claude) -> None:
@@ -60,9 +63,7 @@ async def test_password_guessing_is_slowed_down(
     assert codes == [401, 401, 429]
 
 
-async def test_login_works_when_redis_is_down(app, client, login, monkeypatch) -> None:
-    async def fail(*args: object) -> None:
-        raise RedisDown
-
-    monkeypatch.setattr(app.state.queue, "incr", fail)
-    assert (await login())["Authorization"].startswith("Bearer ey")
+async def test_a_limit_starts_again_after_its_window(session: AsyncSession) -> None:
+    long, over = timedelta(hours=1), timedelta(seconds=-1)
+    assert [await count_up(session, "a", long) for _ in range(3)] == [1, 2, 3]
+    assert [await count_up(session, "b", over) for _ in range(2)] == [1, 1]

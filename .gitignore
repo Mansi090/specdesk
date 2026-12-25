@@ -7,3 +7,7 @@ data/
 # Private study notes
 LEARNING.md
 DECISIONS.md
+models/
+.vercel/
+.vercel
+.env*

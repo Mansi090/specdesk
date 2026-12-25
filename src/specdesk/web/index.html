@@ -22,6 +22,7 @@
   <form id="login-form">
     <label>Email <input name="email" type="email" autocomplete="username" required></label>
     <label>Password <input name="password" type="password" autocomplete="current-password" minlength="8" required></label>
+    <label id="signup-code" hidden>Invite code, only for a new account <input name="signup_code" autocomplete="off"></label>
     <p class="error" id="login-error" role="alert"></p>
     <div class="row">
       <button type="submit" value="login">Log in</button>

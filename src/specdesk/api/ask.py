@@ -1,7 +1,7 @@
 import json
 from collections.abc import AsyncIterator
 from dataclasses import asdict
-from datetime import UTC, datetime
+from datetime import timedelta
 from typing import Any
 
 import anthropic
@@ -11,13 +11,14 @@ from pydantic import BaseModel, Field
 from sqlalchemy.exc import SQLAlchemyError
 from sse_starlette import EventSourceResponse, ServerSentEvent
 
-from specdesk.api.deps import CurrentUser, QueueDep, SessionDep
+from specdesk.api.deps import CurrentUser, SessionDep
 from specdesk.api.search import HitOut
 from specdesk.config import get_settings
 from specdesk.db import SessionLocal
 from specdesk.models import Answer
 from specdesk.retrieval.search import search
 from specdesk.services.answer import Citation, Text, get_client, stream_answer
+from specdesk.services.limits import count_up
 
 router = APIRouter(tags=["ask"])
 log = structlog.get_logger()
@@ -30,24 +31,14 @@ class Question(BaseModel):
     document_id: int | None = None  # search inside one standard only
 
 
-@router.get("/ask/status")
-async def ask_status() -> dict[str, bool]:
-    """Lets the page offer search alone when no API key is configured."""
-    return {"enabled": bool(get_settings().anthropic_api_key)}
-
-
 @router.post("/ask")
-async def ask(
-    body: Question, user: CurrentUser, session: SessionDep, redis: QueueDep
-) -> EventSourceResponse:
+async def ask(body: Question, user: CurrentUser, session: SessionDep) -> EventSourceResponse:
     """Streams `sources`, then `text` and `citation` as they arrive, then `done` or `error`."""
     settings = get_settings()
     if not settings.anthropic_api_key:
         raise HTTPException(503, "Answers are not set up. Search still works.")
     # Answers cost money and anyone can register, so the limit is for the whole site.
-    key = f"asked:{datetime.now(UTC):%Y-%m-%d}"
-    asked = await redis.incr(key)
-    await redis.expire(key, 2 * 24 * 3600)
+    asked = await count_up(session, "answers", timedelta(days=1))
     if asked > settings.answers_per_day:
         raise HTTPException(429, "Today's limit for answers is used up. Search still works.")
 

@@ -6,12 +6,19 @@ Files are named by job id, not by hash, so each job can delete its own file safe
 """
 
 import hashlib
+import json
 import shutil
+import urllib.request
 from pathlib import Path
 from typing import BinaryIO
 
-UPLOAD_DIR = Path("data/uploads")
-LIBRARY_DIR = Path("data/library")  # PDFs of finished documents, to show pages as images
+from specdesk.config import get_settings
+
+UPLOAD_DIR = get_settings().data_dir / "uploads"
+LIBRARY_DIR = (
+    get_settings().data_dir / "library"
+)  # PDFs of finished documents, to show pages as images
+MANIFEST = Path("corpus/manifest.json")
 
 
 def upload_path(job_id: str) -> Path:
@@ -40,6 +47,25 @@ def library_path(sha256: str) -> Path:
 def keep_pdf(sha256: str, data: bytes) -> None:
     LIBRARY_DIR.mkdir(parents=True, exist_ok=True)
     library_path(sha256).write_bytes(data)
+
+
+def read_pdf(sha256: str) -> bytes:
+    """The stored PDF. If it is missing, for example on a host without a lasting disk, fetch it
+    again from the public source in the manifest and check that it is the same file."""
+    try:
+        return library_path(sha256).read_bytes()
+    except FileNotFoundError:
+        entries = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else []
+        url = next((entry["url"] for entry in entries if entry["sha256"] == sha256), None)
+        if url is None:
+            raise
+    request = urllib.request.Request(url, headers={"User-Agent": "corpus-fetcher/1.0"})
+    with urllib.request.urlopen(request, timeout=60) as response:
+        data: bytes = response.read()
+    if hashlib.sha256(data).hexdigest() != sha256:
+        raise OSError("The source now has a different file.")
+    keep_pdf(sha256, data)
+    return data
 
 
 def delete_upload(job_id: str) -> None:

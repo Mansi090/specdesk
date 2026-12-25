@@ -1,10 +1,12 @@
 import asyncio
+from collections.abc import Awaitable
 
 import structlog
 from fastapi import APIRouter, HTTPException
 from sqlalchemy import text
 
 from specdesk.api.deps import QueueDep, SessionDep
+from specdesk.config import get_settings
 
 router = APIRouter(tags=["health"])
 log = structlog.get_logger()
@@ -12,7 +14,9 @@ log = structlog.get_logger()
 
 @router.get("/health")
 async def health(session: SessionDep, queue: QueueDep) -> dict[str, str]:
-    checks = {"database": session.execute(text("SELECT 1")), "redis": queue.ping()}
+    checks: dict[str, Awaitable[object]] = {"database": session.execute(text("SELECT 1"))}
+    if get_settings().uploads_enabled:  # only uploads use the queue
+        checks["redis"] = queue.ping()
     down = []
     for name, check in checks.items():
         try:

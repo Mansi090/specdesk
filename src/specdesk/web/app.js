@@ -366,10 +366,12 @@ $("upload-form").addEventListener("submit", async (event) => {
 show();
 if (sessionStorage.getItem(TOKEN)) loadDocuments();
 try {
-  const { enabled } = await (await api("/ask/status")).json();
-  $("ask").hidden = !enabled;
-  $("notice").hidden = enabled;
-  if (!enabled) {
+  const { answers, uploads, signup_code } = await (await api("/features")).json();
+  $("signup-code").hidden = !signup_code;
+  $("upload-form").hidden = !uploads;
+  $("ask").hidden = !answers;
+  $("notice").hidden = answers;
+  if (!answers) {
     $("search").textContent = "Find pages";
     $("search").classList.remove("quiet");
   }

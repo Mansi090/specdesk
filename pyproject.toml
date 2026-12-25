@@ -54,3 +54,8 @@ dev = [
     "pytest-cov>=7.1.0",
     "ruff>=0.17.8",
 ]
+
+[tool.vercel]
+entrypoint = "index:app"
+[tool.vercel.scripts]
+build = "python scripts/download_models.py"

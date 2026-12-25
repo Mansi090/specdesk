@@ -1,22 +1,21 @@
 """Shared dependencies. Routes ask for these by type, for example `user: CurrentUser`."""
 
+import os
+from datetime import timedelta
 from typing import Annotated
 
-import structlog
 from arq.connections import ArqRedis
 from fastapi import Depends, HTTPException, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from redis.exceptions import RedisError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from specdesk.db import get_session
 from specdesk.models import User
+from specdesk.services.limits import count_up
 from specdesk.services.security import read_token
 
-log = structlog.get_logger()
-
 LOGIN_ATTEMPTS = 20
-LOGIN_WINDOW_S = 15 * 60
+LOGIN_WINDOW = timedelta(minutes=15)
 
 SessionDep = Annotated[AsyncSession, Depends(get_session)]
 
@@ -44,15 +43,15 @@ CurrentUser = Annotated[User, Depends(current_user)]
 QueueDep = Annotated[ArqRedis, Depends(get_queue)]
 
 
-async def limit_login_attempts(request: Request, redis: QueueDep) -> None:
+async def limit_login_attempts(request: Request, session: SessionDep) -> None:
     """Slows down password guessing. Counted by address, so nobody can lock out someone else."""
-    key = f"login:{request.client.host if request.client else 'unknown'}"
-    try:
-        attempts = await redis.incr(key)
-        if attempts == 1:
-            await redis.expire(key, LOGIN_WINDOW_S)
-    except (RedisError, OSError):
-        log.exception("login_limit_unavailable")  # a Redis outage must not stop logins
-        return
+    attempts = await count_up(session, f"login:{_address(request)}", LOGIN_WINDOW)
     if attempts > LOGIN_ATTEMPTS:
         raise HTTPException(429, "Too many attempts. Please wait 15 minutes.")
+
+
+def _address(request: Request) -> str:
+    # Vercel sets this header itself. Anywhere else a visitor could fake it.
+    if "VERCEL" in os.environ and (address := request.headers.get("x-real-ip")):
+        return address
+    return request.client.host if request.client else "unknown"

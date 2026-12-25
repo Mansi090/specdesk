@@ -1,3 +1,5 @@
+import pytest
+from mcp.server.mcpserver.exceptions import ToolError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from specdesk import mcp_server
@@ -20,3 +22,7 @@ async def test_the_connector_finds_and_reads_a_page(session: AsyncSession) -> No
     hits = await mcp_server.search_standards("tensile strength of FG 200")
     assert (hits[0]["code"], hits[0]["page"]) == ("IS 1", 1)
     assert await mcp_server.read_page("IS 1", 1) == words
+
+    assert await mcp_server.search_standards("tensile", code="IS 1")
+    with pytest.raises(ToolError, match="no standard"):
+        await mcp_server.search_standards("tensile", code="IS 2")

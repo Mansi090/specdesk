@@ -9,5 +9,24 @@ services:
     image: redis:7-alpine
     ports: ["127.0.0.1:6380:6379"]
     healthcheck: {test: ["CMD", "redis-cli", "ping"], interval: 3s, retries: 20}
+
+  # The app itself, only with: docker compose --profile app up --build
+  web: &app
+    profiles: [app]
+    build: .
+    env_file: [{path: .env, required: false}]
+    environment:
+      SPECDESK_DATABASE_URL: postgresql+asyncpg://specdesk:specdesk@db:5432/specdesk
+      SPECDESK_REDIS_URL: redis://redis:6379/0
+    volumes: [data:/app/data, models:/app/models]
+    depends_on: {db: {condition: service_healthy}, redis: {condition: service_healthy}}
+    command: sh -c "alembic upgrade head && exec uvicorn --factory specdesk.main:create_app --host 0.0.0.0 --port 8000"
+    ports: ["127.0.0.1:8000:8000"]
+  worker:
+    <<: *app
+    command: arq specdesk.worker.WorkerSettings
+    ports: []
 volumes:
   db:
+  data:
+  models:

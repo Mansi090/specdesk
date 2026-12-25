@@ -117,6 +117,7 @@ async def run() -> list[Result]:
     modes: list[tuple[Mode, bool]] = [
         ("keyword", False),
         ("dense", False),
+        ("dense", True),
         ("hybrid", False),
         ("hybrid", True),
     ]

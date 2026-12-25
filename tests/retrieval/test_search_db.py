@@ -72,3 +72,12 @@ async def test_search(session: AsyncSession) -> None:
     before = await session.scalar(select(func.count()).select_from(Chunk))
     await index_document(session, hits[0].document_id)
     assert await session.scalar(select(func.count()).select_from(Chunk)) == before
+
+    # Asking inside one document must hide a better match elsewhere, in both kinds of search.
+    paint = await session.scalar(select(Document.id).where(Document.code == "TEST 2"))
+    modes: list[Mode] = ["keyword", "dense", "hybrid"]
+    for mode in modes:
+        inside = await search(
+            session, "tensile strength surface", mode=mode, document_id=paint
+        )
+        assert {hit.code for hit in inside} == {"TEST 2"}

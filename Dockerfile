@@ -14,11 +14,11 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
-RUN useradd --create-home app && mkdir -p data/uploads && chown -R app:app data
+RUN useradd --create-home app && mkdir -p data/uploads models && chown -R app:app data models
 COPY --from=build /app/.venv ./.venv
 COPY alembic.ini ./
 COPY alembic ./alembic
-ENV PATH="/app/.venv/bin:$PATH" PYTHONUNBUFFERED=1
+ENV PATH="/app/.venv/bin:$PATH" PYTHONUNBUFFERED=1 FASTEMBED_CACHE_PATH=/app/models
 USER app
 EXPOSE 8000
 # The worker uses the same image with: arq specdesk.worker.WorkerSettings

@@ -1,15 +1,15 @@
 import asyncio
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
-from specdesk.api.deps import SessionDep
+from specdesk.api.deps import SessionDep, limit_login_attempts
 from specdesk.models import User
 from specdesk.services.security import create_token, hash_password, verify_password
 
-router = APIRouter(prefix="/auth", tags=["auth"])
+router = APIRouter(prefix="/auth", tags=["auth"], dependencies=[Depends(limit_login_attempts)])
 
 
 class Credentials(BaseModel):

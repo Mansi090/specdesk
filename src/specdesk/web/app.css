@@ -22,7 +22,7 @@ button.quiet { background: transparent; color: var(--accent); border-color: tran
 button.quiet:hover { border-color: var(--line); }
 button:disabled { opacity: .55; cursor: default; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-input, textarea { font: inherit; width: 100%; padding: 9px 11px; color: var(--ink); background: var(--sheet); border: 1px solid var(--line); border-radius: 6px; }
+input, textarea, select { font: inherit; width: 100%; padding: 9px 11px; color: var(--ink); background: var(--sheet); border: 1px solid var(--line); border-radius: 6px; }
 textarea { resize: vertical; }
 label { display: grid; gap: 4px; font-size: .9rem; font-weight: 600; }
 form { display: grid; gap: 14px; }
@@ -44,6 +44,9 @@ form { display: grid; gap: 14px; }
 .answer { font-size: 1.1rem; max-width: 62ch; white-space: pre-wrap; }
 .answer.warn { border-top: 1px solid var(--error); padding-top: 12px; }
 .cite { min-height: 0; padding: 0 6px; margin: 0 2px; font-size: .78rem; vertical-align: 2px; border-radius: 4px; }
+#rating button[aria-pressed="true"] { border-color: var(--accent); }
+#rating button { min-height: 34px; padding: 0 12px; }
+#past { margin-top: 16px; }
 .results { list-style: none; margin: 0; padding: 0; }
 .results li { border-top: 1px solid var(--line); }
 .results button { display: block; width: 100%; padding: 12px 8px; text-align: left; font-weight: 400; background: none; border: 0; border-radius: 0; color: var(--ink); }

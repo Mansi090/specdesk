@@ -11,6 +11,7 @@
 <header class="bar">
   <h1>SpecDesk</h1>
   <nav id="account" hidden>
+    <button id="history-button" type="button" class="quiet">History</button>
     <button id="library-button" type="button" class="quiet">Library</button>
     <button id="logout" type="button" class="quiet">Log out</button>
   </nav>
@@ -34,6 +35,7 @@
     <form id="ask-form" class="ask">
       <label for="question">Question</label>
       <textarea id="question" rows="2" maxlength="500" required placeholder="What Brinell range should FG 350 grey iron castings fall in?"></textarea>
+      <label>Look in <select id="scope"><option value="">All standards</option></select></label>
       <div class="row">
         <button id="ask" type="submit" value="ask">Ask</button>
         <button id="search" type="submit" value="search" class="quiet">Search pages only</button>
@@ -43,6 +45,11 @@
     <p class="error" id="error" role="alert"></p>
     <article id="answer" class="answer" aria-live="polite" hidden></article>
     <p id="meta" class="muted"></p>
+    <div id="rating" class="row" hidden>
+      <button type="button" class="quiet" value="true">Helpful</button>
+      <button type="button" class="quiet" value="false">Wrong</button>
+      <span id="rating-status" class="muted" role="status"></span>
+    </div>
     <h2 id="results-title" hidden></h2>
     <ol id="results" class="results"></ol>
   </section>
@@ -51,6 +58,11 @@
     <img id="page-image" alt="" hidden>
   </aside>
 </main>
+
+<dialog id="history">
+  <div class="row spread"><h2>Your past answers</h2><button type="button" class="quiet" id="history-close">Close</button></div>
+  <ul id="past" class="results"></ul>
+</dialog>
 
 <dialog id="library">
   <div class="row spread"><h2>Library</h2><button type="button" class="quiet" id="library-close">Close</button></div>

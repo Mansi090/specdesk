@@ -31,5 +31,8 @@ async def search_documents(
     strategy: Strategy = "clause",
     k: Annotated[int, Query(ge=1, le=50)] = 10,
     rerank: bool = False,
+    document_id: int | None = None,
 ) -> list[Hit]:
-    return await search(session, q, mode=mode, strategy=strategy, k=k, rerank=rerank)
+    return await search(
+        session, q, mode=mode, strategy=strategy, k=k, rerank=rerank, document_id=document_id
+    )

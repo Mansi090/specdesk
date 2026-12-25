@@ -18,15 +18,18 @@ services:
     environment:
       SPECDESK_DATABASE_URL: postgresql+asyncpg://specdesk:specdesk@db:5432/specdesk
       SPECDESK_REDIS_URL: redis://redis:6379/0
-    volumes: [data:/app/data, models:/app/models]
+    volumes: [./data:/app/data, models:/app/models]
     depends_on: {db: {condition: service_healthy}, redis: {condition: service_healthy}}
     command: sh -c "alembic upgrade head && exec uvicorn --factory specdesk.main:create_app --host 0.0.0.0 --port 8000"
     ports: ["127.0.0.1:8000:8000"]
+    healthcheck: {test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://localhost:8000/health')"], interval: 5s, retries: 24}
   worker:
     <<: *app
     command: arq specdesk.worker.WorkerSettings
+    healthcheck: {disable: true}
+    # The web container updates the database tables and fills the models volume first.
+    depends_on: {web: {condition: service_healthy}}
     ports: []
 volumes:
   db:
-  data:
   models:

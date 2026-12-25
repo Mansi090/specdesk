@@ -67,7 +67,20 @@ Use it from Claude Code, with no API key:
 
     claude mcp add specdesk -- uv run --directory "$PWD" python -m specdesk.mcp_server
 
-Checks:
+Run everything in Docker instead, with `SPECDESK_JWT_SECRET` in `.env`:
+
+    docker compose --profile app up --build --wait
+
+## Hosting
+
+`vercel.json`, `index.py` and `scripts/download_models.py` run it on Vercel's free plan with a
+hosted Postgres. That setup has no worker and no lasting disk, so uploads are turned off
+(`SPECDESK_UPLOADS_ENABLED=false`) and each PDF is fetched again from its public source when one of
+its pages is opened. `SPECDESK_SIGNUP_CODE` makes registration invite only, because the standards
+should not be republished to everyone.
+
+## Checks
+
 
     uv run ruff check && uv run mypy && uv run pytest
     uv run python -m specdesk.evals.run --min-recall 0.9

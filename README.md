@@ -65,7 +65,7 @@ Search works without an API key. For written answers, put `SPECDESK_ANTHROPIC_AP
 
 Use it from Claude Code, with no API key:
 
-    claude mcp add specdesk -- uv run --directory "$PWD" python -m specdesk.mcp_server
+    claude mcp add specdesk -- "$PWD/scripts/connector.sh"
 
 Run everything in Docker instead, with `SPECDESK_JWT_SECRET` in `.env`:
 
@@ -73,14 +73,15 @@ Run everything in Docker instead, with `SPECDESK_JWT_SECRET` in `.env`:
 
 ## Hosting
 
-`vercel.json`, `index.py` and `scripts/download_models.py` run it on Vercel's free plan with a
-hosted Postgres. That setup has no worker, so uploads are turned off
-(`SPECDESK_UPLOADS_ENABLED=false`). Load the library from your own machine, with
-`SPECDESK_DATABASE_URL` set to the hosted database. `SPECDESK_SIGNUP_CODE` makes registration invite only, because the standards
-should not be republished to everyone.
+A live copy runs at https://specdesk-alpha.vercel.app on free plans: Vercel for the app, Neon for
+Postgres. It is invite only (`SPECDESK_SIGNUP_CODE`), because the standards should not be
+republished to everyone. It offers search and page images, without written answers.
+
+`vercel.json`, `index.py` and `scripts/download_models.py` set it up. There is no worker, so uploads
+are off (`SPECDESK_UPLOADS_ENABLED=false`). Load the library from your own machine, with
+`SPECDESK_DATABASE_URL` set to the hosted database. A reranked search takes about 5 seconds there.
 
 ## Checks
-
 
     uv run ruff check && uv run mypy && uv run pytest
     uv run python -m specdesk.evals.run --min-recall 0.9

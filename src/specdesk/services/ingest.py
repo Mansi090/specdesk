@@ -38,11 +38,14 @@ async def ingest_pdf(
     sha256 = await asyncio.to_thread(lambda: hashlib.sha256(data).hexdigest())
     existing = await session.scalar(select(Document).where(Document.sha256 == sha256))
     if existing:
+        existing.pdf = data  # documents loaded before PDFs were stored do not have it yet
         return existing
 
     pdf = await asyncio.to_thread(_open, data)
     try:
-        document = Document(code=code, title=title, sha256=sha256, page_count=pdf.page_count)
+        document = Document(
+            code=code, title=title, sha256=sha256, page_count=pdf.page_count, pdf=data
+        )
         for number in range(1, pdf.page_count + 1):
             text, used_ocr = await _read_page(pdf, number)
             document.pages.append(Page(number=number, text=text, used_ocr=used_ocr))

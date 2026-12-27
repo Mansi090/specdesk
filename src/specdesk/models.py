@@ -4,7 +4,17 @@ from datetime import datetime
 from typing import Any
 
 from pgvector.sqlalchemy import Vector
-from sqlalchemy import Computed, DateTime, ForeignKey, Index, String, Text, UniqueConstraint, func
+from sqlalchemy import (
+    Computed,
+    DateTime,
+    ForeignKey,
+    Index,
+    LargeBinary,
+    String,
+    Text,
+    UniqueConstraint,
+    func,
+)
 from sqlalchemy.dialects.postgresql import JSONB, TSVECTOR
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
@@ -29,6 +39,8 @@ class Document(Base):
     code: Mapped[str] = mapped_column(String(64), index=True)  # "IS 210:1993"
     title: Mapped[str] = mapped_column(String(500))
     sha256: Mapped[str] = mapped_column(String(64), unique=True)  # makes uploads idempotent
+    # The original file, to show its pages. Deferred: loaded only when asked for, never in lists.
+    pdf: Mapped[bytes | None] = mapped_column(LargeBinary, deferred=True)
     page_count: Mapped[int] = mapped_column(default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     pages: Mapped[list["Page"]] = relationship(

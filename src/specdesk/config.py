@@ -1,5 +1,4 @@
 from functools import lru_cache
-from pathlib import Path
 from urllib.parse import urlsplit
 
 from pydantic import field_validator
@@ -18,7 +17,6 @@ class Settings(BaseSettings):
     max_upload_mb: int = 40
     uploads_enabled: bool = True  # off where no worker runs
     signup_code: str = ""  # when set, only people who know it can register
-    data_dir: Path = Path("data")
     embedding_model: str = "BAAI/bge-small-en-v1.5"
     reranker_model: str = "Xenova/ms-marco-MiniLM-L-6-v2"
 

@@ -1,12 +1,6 @@
-"""The settings used where the app is hosted: invite only, no uploads, no lasting disk."""
-
-import hashlib
-import json
-
-import pytest
+"""The settings used where the app is hosted: invite only, no uploads."""
 
 from specdesk.config import Settings, get_settings
-from specdesk.services import storage
 
 
 async def test_registering_needs_the_invite_code(client, monkeypatch) -> None:
@@ -29,26 +23,6 @@ async def test_uploads_can_be_turned_off(client, login, monkeypatch, make_pdf) -
     )
     assert response.status_code == 403
     assert (await client.get("/features")).json()["uploads"] is False
-
-
-def test_a_missing_pdf_is_fetched_once_and_checked(tmp_path, monkeypatch) -> None:
-    source = tmp_path / "source.pdf"
-    source.write_bytes(b"%PDF-original")
-    digest = hashlib.sha256(source.read_bytes()).hexdigest()
-    manifest = tmp_path / "manifest.json"
-    manifest.write_text(json.dumps([{"sha256": digest, "url": source.as_uri()}]))
-    monkeypatch.setattr(storage, "MANIFEST", manifest)
-    monkeypatch.setattr(storage, "LIBRARY_DIR", tmp_path / "library")
-
-    with pytest.raises(FileNotFoundError):
-        storage.read_pdf("0" * 64)  # not in the manifest
-    source.write_bytes(b"%PDF-changed")
-    with pytest.raises(OSError, match="different file"):
-        storage.read_pdf(digest)
-    source.write_bytes(b"%PDF-original")
-    assert storage.read_pdf(digest) == b"%PDF-original"
-    source.unlink()
-    assert storage.read_pdf(digest) == b"%PDF-original"
 
 
 def test_a_database_url_from_a_host_works_with_asyncpg() -> None:

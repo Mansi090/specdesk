@@ -15,7 +15,7 @@ from specdesk.api.jobs import JobOut
 from specdesk.config import get_settings
 from specdesk.models import Document, Job, Page
 from specdesk.services.ingest import page_image
-from specdesk.services.storage import delete_upload, read_pdf, save_upload, sha256_of
+from specdesk.services.storage import delete_upload, save_upload, sha256_of
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 log = structlog.get_logger()
@@ -120,13 +120,9 @@ async def get_page_image(
     document = await session.get(Document, document_id)
     if document is None or not 1 <= number <= document.page_count:
         raise HTTPException(404, "Page not found.")
-    try:
-        data = await asyncio.to_thread(read_pdf, document.sha256)
-    except FileNotFoundError as error:
-        raise HTTPException(404, "The PDF of this document is not stored.") from error
-    except OSError as error:
-        log.exception("pdf_source_failed", document_id=document_id)
-        raise HTTPException(502, "The page could not be loaded. Please try again.") from error
+    data = await session.scalar(select(Document.pdf).where(Document.id == document_id))
+    if data is None:
+        raise HTTPException(404, "The PDF of this document is not stored.")
     image = await page_image(data, number)
     # A document never changes: its id belongs to one exact file.
     headers = {"Cache-Control": "private, max-age=86400"}

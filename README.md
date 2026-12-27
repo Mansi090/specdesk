@@ -74,9 +74,9 @@ Run everything in Docker instead, with `SPECDESK_JWT_SECRET` in `.env`:
 ## Hosting
 
 `vercel.json`, `index.py` and `scripts/download_models.py` run it on Vercel's free plan with a
-hosted Postgres. That setup has no worker and no lasting disk, so uploads are turned off
-(`SPECDESK_UPLOADS_ENABLED=false`) and each PDF is fetched again from its public source when one of
-its pages is opened. `SPECDESK_SIGNUP_CODE` makes registration invite only, because the standards
+hosted Postgres. That setup has no worker, so uploads are turned off
+(`SPECDESK_UPLOADS_ENABLED=false`). Load the library from your own machine, with
+`SPECDESK_DATABASE_URL` set to the hosted database. `SPECDESK_SIGNUP_CODE` makes registration invite only, because the standards
 should not be republished to everyone.
 
 ## Checks

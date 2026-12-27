@@ -80,7 +80,6 @@ async def app(
     session: AsyncSession, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> AsyncIterator[FastAPI]:
     monkeypatch.setattr(storage, "UPLOAD_DIR", tmp_path)
-    monkeypatch.setattr(storage, "LIBRARY_DIR", tmp_path / "library")
     app = create_app()
     await app.state.queue.flushdb()
     yield app

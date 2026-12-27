@@ -12,7 +12,6 @@ from pathlib import Path
 from specdesk.db import SessionLocal, engine
 from specdesk.retrieval.index import index_document
 from specdesk.services.ingest import ingest_pdf
-from specdesk.services.storage import keep_pdf
 
 MANIFEST = Path("corpus/manifest.json")
 PDFS = Path("data/pdfs")
@@ -25,7 +24,6 @@ async def load(entries: list[dict[str, str]]) -> None:
         async with SessionLocal() as session:
             document = await ingest_pdf(session, data, entry["code"], entry["title"])
             chunks = await index_document(session, document.id)
-            keep_pdf(document.sha256, data)
             await session.commit()
         seconds = time.perf_counter() - started
         print(f"{entry['code']}: {document.page_count} pages, {chunks} chunks, {seconds:.0f}s")
